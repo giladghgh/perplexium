@@ -1,0 +1,196 @@
+import { useState , useMemo , useRef , useEffect } from "react";
+
+import { iterantDay , pick , today } from "../.common/iteration.ts";
+import Countdown from "../.common/Countdown.tsx";
+import Timer from "../.common/Timer.tsx";
+import {
+	initialTimerState,
+	type TimerState,
+	startTimer,
+	stopTimer,
+	togglePause,
+	timeUsed,
+} from "../.common/TimerLogic.ts";
+
+import useLocalStorage from "../.common/storage.ts";
+import json from "./data.json";
+
+import {
+	MAX_DURATION , MAX_GUESSES ,
+	encode , isCorrect ,
+} from "./logic.ts";
+
+import { decypher } from "./index.ts";
+
+import ICONsubmit from "../../media/buttons/submit-space.png";
+import ICONsubmit_disabled from "../../media/buttons/submit-dimgrey.png";
+
+import style from "./Decypher.module.css";
+
+
+
+
+
+interface Progress {
+	index: number
+	timer: TimerState
+	log: string[]
+	fin: boolean
+	win: boolean
+}
+
+interface Datum {
+	plain: string
+	shift: number
+	hint: string
+}
+
+const data = json as Datum[];
+
+function fresh( index:number ):Progress {
+	return { index , timer:initialTimerState , log:[] , fin:false , win:false };
+}
+
+
+
+export default function Decypher() {
+	// INITIATES
+	const date = today();
+	const index = iterantDay(date);
+	
+	const [input,setInput] = useState("");
+	const [saved,setSaved] = useLocalStorage<Progress>("decypher:progress" ,fresh(index))
+	
+	const progress:Progress = (saved.index === index)
+		? saved
+		: fresh(index)
+	;
+	
+	const guesses_remaining = MAX_GUESSES - progress.log.length;
+	
+	const inputRef = useRef<HTMLInputElement>(null);
+	const finishedRef = useRef(false);
+	
+	
+	// MECHANICS
+	const datum = useMemo(() => pick(data,index),[date]);
+	const cipherText = useMemo(() => encode(datum.plain,datum.shift),[datum]);
+	
+	
+	// FUNCTIONS
+	useEffect(() => {
+		if (progress.timer.status != "idle" || progress.fin) return
+		setSaved({...progress,timer:startTimer(progress.timer)})
+	},[progress.fin,progress.timer.status])
+	
+	
+	function finish( log:string[] , win:boolean ){
+		if (progress.fin || finishedRef.current) return
+		finishedRef.current = true;
+		
+		setSaved({index,timer:stopTimer(progress.timer),log,fin:true,win})
+	}
+	
+	function submit( event:React.SyntheticEvent ) {
+		event.preventDefault();
+		if (progress.fin || input.trim() === "") return
+		
+		const log = [...progress.log , input.trim().toUpperCase()];
+		const win = isCorrect(input,datum.plain);
+		
+		if (win || log.length >= MAX_GUESSES) {
+			finish(log,win)
+		} else {
+			setSaved({...progress,log:log})
+		}
+		
+		setInput("");
+		if (!progress.fin) {
+			inputRef.current?.focus();
+		}
+	}
+	
+	return (
+		<>
+			<p className="label">
+				Decipher this phrase, given each letter has been shifted along the alphabet by the same amount.
+			</p>
+			
+			<div className="board">
+				<span className={style.cipherText}>
+					{cipherText}
+				</span>
+			</div>
+			
+			<div className="split">
+				<div className="remainders">
+					<span className="fleft">
+						Time remaining:
+						&nbsp;
+						<Timer
+							state={progress.timer}
+							duration={MAX_DURATION}
+							onTogglePause={() => setSaved({...progress,timer:togglePause(progress.timer)})}
+							onExpire={() => finish(progress.log,false)}
+						/>
+					</span>
+					<span className="fright">
+						Guesses remaining: <p className="countdown">{guesses_remaining}</p>
+					</span>
+				</div>
+				
+				<hr/>
+			</div>
+			
+			<div className="panel">
+				<form className={style.form} onSubmit={submit}>
+					<input
+						className={style.input}
+						placeholder={progress.fin ? "" : "Your deciphered answer"}
+						value={input}
+						onChange={(e) => setInput(e.target.value)}
+						ref={inputRef}
+						disabled={progress.fin}
+						autoFocus
+					/>
+					<button
+						className={style.submit}
+						type="submit"
+						disabled={progress.fin}
+					>
+						<img src={progress.fin ? ICONsubmit_disabled : ICONsubmit}/>
+					</button>
+				</form>
+				
+				{progress.log.length > 0 && (
+					<ul className={style.guesses}>
+						{progress.log.map((g,i) => (                             // reversed so latest guess is highest
+							<li key={i} className={isCorrect(g,datum.plain) ? "right" : "wrong"}>
+								{g}
+							</li>
+						))}
+					</ul>
+				)}
+				
+				{progress.fin && (
+					<div className="scorecard">
+						<h2 className={progress.win ? "right" : "wrong"}>
+							{progress.win
+								? "Solved!"
+								: timeUsed(progress.timer) != null && timeUsed(progress.timer) >= MAX_DURATION
+									? "Time's up!"
+									: "Not quite right!"
+							}
+						</h2>
+						
+						<p>
+							The answer is: <b>{datum.plain.toUpperCase()}</b>
+						</p>
+						
+						<Countdown frequency={decypher.frequency} />
+					</div>
+				)}
+			</div>
+		</>
+	)
+}

@@ -1,0 +1,37 @@
+[
+  {
+    "plain":"Curiosity killed the cat"
+    ,"shift":3
+    ,"hint":"Think of Julius Caesar's favourite shift."
+  },
+  {
+    "plain":"A stitch in time saves nine"
+    ,"shift":5
+    ,"hint":"The shortest word is a single letter."
+  },
+  {
+    "plain":"Actions speak louder than words"
+    ,"shift":7
+    ,"hint":"Look for repeated letters to find common words."
+  },
+  {
+    "plain":"Every cloud has a silver lining"
+    ,"shift":4
+    ,"hint":"The first word starts with E."
+  },
+  {
+    "plain":"The early bird catches the worm"
+    ,"shift":9
+    ,"hint":"Two words are identical: THE."
+  },
+  {
+    "plain":"Better late than never"
+    ,"shift":2
+    ,"hint":"A very small shift this time."
+  },
+  {
+    "plain":"Practice makes perfect"
+    ,"shift":11
+    ,"hint":"Look at the double letter in the middle word."
+  }
+]

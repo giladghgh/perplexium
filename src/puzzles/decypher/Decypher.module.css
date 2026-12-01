@@ -1,0 +1,84 @@
+.cipherText {
+	display: block;
+	text-align: center;
+	background: var(--plaque);
+	font-family: Consolas, monospace;
+	letter-spacing: 0.5rem;
+	font-size: 1.35rem;
+	text-transform: uppercase;
+	border: 1px solid var(--border-plaque);
+	border-radius: 15px;
+	padding: 1rem;
+}
+
+.form {
+	display: flex;
+	font-family: Consolas, monospace;
+	font-size: 1.35rem;
+	text-transform: uppercase;
+	gap: 1rem;
+}
+
+.input {
+	color: whitesmoke;
+	background: var(--card);
+	border: 1px solid var(--border);
+	border-radius: 15px;
+	font-family: inherit;
+	font-size: inherit;
+	text-transform: inherit;
+	letter-spacing: 0.5rem;
+	padding: 1rem;
+	width: 100%;
+	caret-color: white;
+	
+	&:disabled {
+		background: var(--disabled);
+		border-color: dimgrey;
+	}
+}
+
+.submit {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	vertical-align: middle;
+	background: var(--accent);
+	border: 1px solid var(--border);
+	border-radius: 15px;
+	width: 5rem;
+	
+	& img {
+		width: 2.5rem;
+		height: auto;
+		padding: 0;
+		object-fit: contain;
+	}
+	
+	&:hover {
+		background: var(--accent-up);
+		box-shadow: 0 0 10px black;
+		transition-duration: 0.1s;
+		cursor: pointer;
+	}
+	
+	&:active {
+		color: whitesmoke;
+		background: rgb(from var(--accent-dark) r g b / 0.25);
+		border-color: var(--accent);
+		box-shadow: 0 0 30px black;
+		transition-duration: 0.05s;
+		cursor: pointer;
+	}
+	
+	&:disabled {
+		background: var(--disabled);
+		border-color: dimgrey;
+		pointer-events: none;
+	}
+}
+
+.guesses {
+	color: var(--muted);
+	line-height: 2rem;
+}
