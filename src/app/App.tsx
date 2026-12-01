@@ -2,7 +2,7 @@ import { Link , Route , Routes } from "react-router-dom"
 import Home from "./Home"
 import PlayPage from "./PlayPage"
 
-import logo from "../media/logo-accent.png"
+import logo from "../media/icon.png"
 
 import "../styles.css"
 
