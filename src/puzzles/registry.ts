@@ -1,7 +1,6 @@
 import { decypher } from "./decypher"
 import { combos } from "./combos"               // Numbers round from Countdown
-// import { flurry } from "./flurry"            // solve short word game in quick succession (e.g. anagram)
-// import { poker } from "./poker"              // Texas Hold 'Em
+// import { letterstorm } from "./letterstorm"            // solve short word game in quick succession (e.g. anagram)
 // import { verbatim } from "./poker"           // Wordle from 4-8 characters
 
 import { type PuzzleDefinition } from "./types"
@@ -13,8 +12,7 @@ import { type PuzzleDefinition } from "./types"
 export const puzzles: PuzzleDefinition[] = [
 	decypher
 	,combos
-	// ,flurry
-	// ,poker
+	// ,letterstorm
 	// ,verbatim
 ]
 

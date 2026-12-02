@@ -78,14 +78,15 @@ fieldset {
 	width: 5rem;
 	height: 5rem;
 	
-	&.buff {
-		border-style: dashed;
-	}
-	
 	&.null {
 		background: var(--bg);
 		border: var(--border);
 		pointer-events: none;
+	}
+	
+	&.buff {
+		border-width: 1px;
+		border-style: dashed;
 	}
 	
 	&:hover {

@@ -254,7 +254,7 @@ export default function Combos() {
 						{[...Array(3-bufferTiles.length).keys()].map((_,i) => (
 							<div
 								key={i}
-								className={`${style.numTile} buff ${style.null}`}
+								className={`${style.numTile} ${style.buff} ${style.null}`}
 							/>
 						))}
 					</fieldset>
