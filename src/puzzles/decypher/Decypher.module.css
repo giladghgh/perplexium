@@ -6,7 +6,7 @@
 	letter-spacing: 0.5rem;
 	font-size: 1.35rem;
 	text-transform: uppercase;
-	border: 1px solid var(--border-plaque);
+	border: var(--border-plaque);
 	border-radius: 15px;
 	padding: 1rem;
 }
@@ -22,7 +22,7 @@
 .input {
 	color: whitesmoke;
 	background: var(--card);
-	border: 1px solid var(--border);
+	border: var(--border);
 	border-radius: 15px;
 	font-family: inherit;
 	font-size: inherit;
@@ -31,6 +31,12 @@
 	padding: 1rem;
 	width: 100%;
 	caret-color: white;
+	
+	&:focus {
+		outline: none;
+		border: var(--border-plaque);
+		box-shadow: var(--shadow-click);
+	}
 	
 	&:disabled {
 		background: var(--disabled);
@@ -44,7 +50,7 @@
 	justify-content: center;
 	vertical-align: middle;
 	background: var(--accent);
-	border: 1px solid var(--border);
+	border: var(--border);
 	border-radius: 15px;
 	width: 5rem;
 	
@@ -57,16 +63,15 @@
 	
 	&:hover {
 		background: var(--accent-up);
-		box-shadow: 0 0 10px black;
+		box-shadow: var(--shadow-hover);
 		transition-duration: 0.1s;
 		cursor: pointer;
 	}
 	
 	&:active {
-		color: whitesmoke;
 		background: rgb(from var(--accent-dark) r g b / 0.25);
 		border-color: var(--accent);
-		box-shadow: 0 0 30px black;
+		box-shadow: var(--shadow-click-large);
 		transition-duration: 0.05s;
 		cursor: pointer;
 	}

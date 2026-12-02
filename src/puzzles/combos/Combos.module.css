@@ -8,7 +8,7 @@
 	letter-spacing: 0.5rem;
 	font-size: 1.5rem;
 	text-transform: uppercase;
-	border: 1px solid var(--border-plaque);
+	border: var(--border-plaque);
 	border-radius: 15px;
 	padding: 1rem 0.5rem 1rem 1rem;         /* corrects for letter-spacing */
 }
@@ -72,7 +72,7 @@ fieldset {
 	letter-spacing: 0.15rem;
 	font-size: 1.35rem;
 	text-transform: uppercase;
-	border: 1px solid var(--border);
+	border: var(--border);
 	border-radius: 15px;
 	margin: 0 auto;
 	width: 5rem;
@@ -91,7 +91,7 @@ fieldset {
 	
 	&:hover {
 		border-color: var(--accent);
-		box-shadow: 0 0 5px black;
+		box-shadow: var(--shadow-hover);
 		transition-duration: 0.1s;
 		cursor: pointer;
 	}
@@ -99,7 +99,7 @@ fieldset {
 	&:active {
 		background: rgb(from var(--accent-dark) r g b / 0.25);
 		border-color: var(--accent);
-		box-shadow: 0 0 15px black;
+		box-shadow: var(--shadow-click);
 		transition-duration: 0.1s;
 		cursor: pointer;
 	}
@@ -114,7 +114,7 @@ fieldset {
 .selected {
 	background: rgb(from var(--accent-dark) r g b / 0.25);
 	border-color: var(--accent);
-	box-shadow: 0 0 15px black;
+	box-shadow: var(--shadow-click);
 }
 
 .output {
@@ -133,7 +133,7 @@ fieldset {
 	display: flex;
 	align-items: center;
 	background: var(--card);
-	border: 1px solid var(--border);
+	border: var(--border);
 	border-radius: 15px;
 	padding: 0 1rem;
 	
@@ -163,7 +163,7 @@ fieldset {
 	align-items: center;
 	justify-content: center;
 	background: var(--card);
-	border: 1px solid var(--border-plaque);
+	border: var(--border-plaque);
 	border-radius: 15px;
 	font-family: Consolas, monospace;
 	font-size: 1.25rem;
