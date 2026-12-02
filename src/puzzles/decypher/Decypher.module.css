@@ -36,6 +36,7 @@
 		outline: none;
 		border: var(--border-plaque);
 		box-shadow: var(--shadow-click);
+		transition-duration: 0.1s;
 	}
 	
 	&:disabled {

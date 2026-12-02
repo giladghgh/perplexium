@@ -1,5 +1,6 @@
-import { type PuzzleDefinition } from "../types"
-import Combos from "./Combos.tsx"
+import { lazy } from "react";
+
+import { type PuzzleDefinition } from "../types";
 
 
 
@@ -10,5 +11,5 @@ export const combos:PuzzleDefinition = {
 	title: "Combos",
 	subtitle: "Reach the target number by combining the starter numbers.",
 	frequency: "weekly",
-	Component: Combos,
+	Component: lazy(() => import("./Combos.tsx")),
 }

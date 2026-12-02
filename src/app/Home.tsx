@@ -1,5 +1,5 @@
 import Puzzlecard from "./components/Puzzlecard.tsx";
-import { puzzles } from '../puzzles/registry'
+import { puzzles } from "../puzzles/registry";
 
 
 

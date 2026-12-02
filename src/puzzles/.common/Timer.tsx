@@ -1,4 +1,4 @@
-import { useState , useEffect } from "react"
+import { useState , useEffect } from "react";
 
 import { type TimerState , isRunning , timeLeft } from "./TimerLogic.ts";
 import { displayTimer } from "./TimerLogic.ts";

@@ -1,18 +1,14 @@
 import { useState , useMemo , useRef , useEffect } from "react";
 
-import { iterantWeek , pick , today } from "../.common/iteration.ts";
 import Countdown from "../.common/Countdown.tsx";
 import Timer from "../.common/Timer.tsx";
 import {
-	initialTimerState,
-	type TimerState,
-	startTimer,
-	stopTimer,
-	togglePause, timeUsed,
+	initialTimerState ,
+	type TimerState ,
+	startTimer , stopTimer , togglePause , timeUsed ,
 } from "../.common/TimerLogic.ts";
 
 import useLocalStorage from "../.common/storage.ts";
-import json from "./data.json";
 
 import {
 	MAX_DURATION , OPERATORS ,
@@ -20,9 +16,8 @@ import {
 	toTile , toBracket , combine , nearest , reform , solve , evaluate
 } from "./logic.ts";
 
-import { combos } from "./index.ts";
+import GameWrapper from "../.common/GameWrapper.tsx";
 
-// png not svg because only I set the sizing!
 import ICONundo from "../../media/buttons/undo.png";
 import ICONclear from "../../media/buttons/clear.png";
 import ICONsubmit from "../../media/buttons/submit.png";
@@ -46,35 +41,28 @@ interface Datum {
 	target: number
 }
 
-function fresh( index:number ):Progress {
-	return { index , timer:initialTimerState , log:[] , fin:false , win:false };
+/** Wrapper enables asynchronicity, e.g. game only renders when data exists. **/
+export default function Decypher() {
+	return <GameWrapper path="/api/puzzle/combos" Game={GameCombos} />
 }
 
-const data = json as Datum[];
 
-
-export default function Combos() {
+function GameCombos({ index , datum , until , delay }:{ index:number , datum:Datum , until:number , delay:number }) {
 	// INITIATES
-	const date = today();
-	const index = iterantWeek(date);
-	
 	const [held,setHeld] = useState<number|null>(null);
 	const [oprt,setOprt] = useState<Operator|null>(null);
 	
-	const [saved,setSaved] = useLocalStorage<Progress>("combos:progress",fresh(index))
+	const [saved,setSaved] = useLocalStorage<Progress>("combos:progress",{index,timer:initialTimerState,log:[],fin:false,win:false})
 	const progress:Progress = (saved.index === index)
 		? saved
-		: fresh(index)
+		: {index,timer:initialTimerState,log:[],fin:false,win:false}
 	;
 	
 	const finishedRef = useRef(false);
 	
 	
 	// MECHANICS
-	const datum = useMemo(() => pick(data,index),[date]);
 	const solution = useMemo(() => solve(datum.target,datum.starters),[datum]);
-	
-	useMemo(() => console.log(solution),[datum]);
 	
 	const { tiles , steps } = reform(datum.starters,progress.log);
 	
@@ -387,7 +375,7 @@ export default function Combos() {
 						</ul>
 						<p><b>{solution?.expr} = {datum.target}</b></p>
 						
-						<Countdown frequency={combos.frequency} />
+						<Countdown until={until} delay={delay} />
 					</div>
 				)}
 			</div>

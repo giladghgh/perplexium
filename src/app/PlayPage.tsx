@@ -1,5 +1,7 @@
-import { Link , useParams } from "react-router-dom"
-import { getPuzzle } from "../puzzles/registry"
+import { Suspense } from "react";
+import { Link , useParams } from "react-router-dom";
+
+import { getPuzzle } from "../puzzles/registry";
 
 
 
@@ -27,7 +29,9 @@ export default function PlayPage() {
 			<Link to="/" className="back">
 				← All puzzles
 			</Link>
-			<Component />
+			<Suspense fallback={<p className="tarry">Fetching...</p>}>
+				<Component />
+			</Suspense>
 		</section>
 	)
 }

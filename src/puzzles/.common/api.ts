@@ -1,0 +1,66 @@
+import { useState , useEffect , useCallback } from "react";
+
+
+
+
+
+type APIstate<T> =
+	| { status:"loading" }
+	| { status:"error" ; error:Error }
+	| { status:"ready" ; data:T ; delay:number }     // delay = diff between server's and user's clocks
+
+
+const MAX_TIMEOUT = 2_147_483_647;
+
+
+export function useAPI<T extends { now:number }>( path:string ) {
+	const [state,setState] = useState<APIstate<T>>({ status:"loading" });
+	const [attempt,setAttempt] = useState(0);
+	
+	
+	const refetch = useCallback(() => setAttempt((n) => n+1),[]);
+	
+	
+	useEffect(() => {
+		const ctrl = new AbortController();
+		setState({ status:"loading" });
+		
+		fetch( path , {signal:ctrl.signal} )
+			.then((r) => {
+				if (!r.ok) throw new Error("HTTP" + r.status)
+				return r.json() as Promise<T>
+			})
+			.then((data) => setState({ status:"ready" , data , delay:data.now - Date.now() }))
+			.catch((error) => { if (!ctrl.signal.aborted) setState({ status:"error" , error }) })
+		;
+		
+		return () => ctrl.abort();
+	},[path,attempt]);
+	
+	return { ...state , refetch }
+}
+
+
+/**
+ *  Enforces auto-fetching when new puzzle iteration is released.
+ *  So I schedule a refetch with setTimeout(), but its waiting time is capped at ~25 days (ms stored in 32-bit int).
+ *  If timeout can't outlast iteration release (i.e. for monthly games), it awaits timeout then adds 25 days again.
+**/
+export function scheduleRefetch( until:number|null , delay:number , refetch:() => void ) {
+	useEffect(() => {
+		if (until === null) return
+		
+		let id = 0;
+		const schedule = () => {
+			const ms = until - (Date.now() + delay) + 5000;    // +5s so we're safely past the reset
+			if (ms <= 0) {
+				refetch();
+				return
+			}
+			id = window.setTimeout(schedule,Math.min(ms,MAX_TIMEOUT));
+		};
+		schedule();
+		
+		return () => window.clearTimeout(id);
+	},[until,delay,refetch]);
+}

@@ -1,9 +1,9 @@
-import { decypher } from "./decypher"
-import { combos } from "./combos"               // Numbers round from Countdown
-// import { letterstorm } from "./letterstorm"            // solve short word game in quick succession (e.g. anagram)
-// import { verbatim } from "./poker"           // Wordle from 4-8 characters
+import { decypher } from "./decypher";
+import { combos } from "./combos";               // Numbers round from Countdown
+// import { letterstorm } from "./letterstorm";            // solve short word game in quick succession (e.g. anagram)
+// import { verbatim } from "./poker";           // Wordle from 4-8 characters
 
-import { type PuzzleDefinition } from "./types"
+import { type PuzzleDefinition } from "./types";
 
 
 

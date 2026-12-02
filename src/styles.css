@@ -39,10 +39,7 @@
 
 * {
 	box-sizing: border-box;
-	
-	&:hover {
-		transition-timing-function: cubic-bezier(0.75,0,1,1);
-	}
+	transition-timing-function: cubic-bezier(0.75,0,1,1);   /* not in :hover so it applies on mouse on and off */
 }
 
 #root {
@@ -67,6 +64,10 @@ body {
 		opacity: 0.04;
 		background-image: url(./media/grain.svg);
 	}
+}
+
+#app {
+	min-height: 100vh;
 }
 
 
@@ -96,10 +97,6 @@ main {
 	flex: 1;
 	width: 85%;
 	max-width: 640px;
-	min-height: 100vh;
-}
-
-#app {
 	min-height: 100vh;
 }
 
@@ -189,6 +186,14 @@ footer {
 	}
 }
 
+.tarry,
+.error {
+	display: flex;
+	justify-content: center;
+	color: var(--muted);
+	margin-top: 5rem;
+}
+
 .right {
 	color: var(--right);
 }
@@ -210,7 +215,7 @@ footer {
 .placard {}
 
 .logo {
-	height: 1rem;
+	height: 1.1rem;
 }
 
 .name {

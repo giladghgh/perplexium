@@ -1,5 +1,6 @@
-import { type PuzzleDefinition } from "../types"
-import Decypher from "./Decypher.tsx"
+import { lazy } from "react";
+
+import { type PuzzleDefinition } from "../types";
 
 
 
@@ -10,5 +11,5 @@ export const decypher:PuzzleDefinition = {
 	title: "Ceaser Decypher",
 	subtitle: "Crack the Caesar-encrypted phrase.",
 	frequency: "monthly",
-	Component: Decypher,
+	Component: lazy(() => import("./Decypher.tsx")),
 }

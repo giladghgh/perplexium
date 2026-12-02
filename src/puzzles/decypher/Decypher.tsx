@@ -1,26 +1,21 @@
 import { useState , useMemo , useRef , useEffect } from "react";
 
-import { iterantDay , pick , today } from "../.common/iteration.ts";
 import Countdown from "../.common/Countdown.tsx";
 import Timer from "../.common/Timer.tsx";
 import {
-	initialTimerState,
-	type TimerState,
-	startTimer,
-	stopTimer,
-	togglePause,
-	timeUsed,
+	initialTimerState ,
+	type TimerState ,
+	startTimer , stopTimer , togglePause , timeUsed ,
 } from "../.common/TimerLogic.ts";
 
 import useLocalStorage from "../.common/storage.ts";
-import json from "./data.json";
 
 import {
 	MAX_DURATION , MAX_GUESSES ,
 	encode , isCorrect ,
 } from "./logic.ts";
 
-import { decypher } from "./index.ts";
+import GameWrapper from "../.common/GameWrapper.tsx";
 
 import ICONsubmit from "../../media/buttons/submit-space.png";
 import ICONsubmit_disabled from "../../media/buttons/submit-dimgrey.png";
@@ -45,25 +40,21 @@ interface Datum {
 	hint: string
 }
 
-const data = json as Datum[];
 
-function fresh( index:number ):Progress {
-	return { index , timer:initialTimerState , log:[] , fin:false , win:false };
+/** Wrapper enables asynchronicity, e.g. game only renders when data exists. **/
+export default function Decypher() {
+	return <GameWrapper path="/api/puzzle/decypher" Game={GameDecypher} />
 }
 
 
-
-export default function Decypher() {
+function GameDecypher({ index , datum , until , delay }:{ index:number , datum:Datum , until:number , delay:number }) {
 	// INITIATES
-	const date = today();
-	const index = iterantDay(date);
-	
 	const [input,setInput] = useState("");
-	const [saved,setSaved] = useLocalStorage<Progress>("decypher:progress" ,fresh(index))
+	const [saved,setSaved] = useLocalStorage<Progress>("decypher:progress",{index,timer:initialTimerState,log:[],fin:false,win:false})
 	
 	const progress:Progress = (saved.index === index)
 		? saved
-		: fresh(index)
+		: {index,timer:initialTimerState,log:[],fin:false,win:false}
 	;
 	
 	const guesses_remaining = MAX_GUESSES - progress.log.length;
@@ -73,7 +64,6 @@ export default function Decypher() {
 	
 	
 	// MECHANICS
-	const datum = useMemo(() => pick(data,index),[date]);
 	const cipherText = useMemo(() => encode(datum.plain,datum.shift),[datum]);
 	
 	
@@ -187,7 +177,7 @@ export default function Decypher() {
 							The answer is: <b>{datum.plain.toUpperCase()}</b>
 						</p>
 						
-						<Countdown frequency={decypher.frequency} />
+						<Countdown until={until} delay={delay} />
 					</div>
 				)}
 			</div>
