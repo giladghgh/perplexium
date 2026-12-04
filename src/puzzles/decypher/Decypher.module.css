@@ -30,7 +30,7 @@
 	letter-spacing: 0.5rem;
 	padding: 1rem;
 	width: 100%;
-	caret-color: white;
+	caret-color: whitesmoke;
 	
 	&:focus {
 		outline: none;
@@ -54,6 +54,7 @@
 	border: var(--border);
 	border-radius: 15px;
 	width: 5rem;
+	cursor: pointer;
 	
 	& img {
 		width: 2.5rem;
@@ -66,7 +67,6 @@
 		background: var(--accent-up);
 		box-shadow: var(--shadow-hover);
 		transition-duration: 0.1s;
-		cursor: pointer;
 	}
 	
 	&:active {
@@ -74,7 +74,6 @@
 		border-color: var(--accent);
 		box-shadow: var(--shadow-click-large);
 		transition-duration: 0.05s;
-		cursor: pointer;
 	}
 	
 	&:disabled {

@@ -1,6 +1,13 @@
 import { useState , useMemo , useRef , useEffect } from "react";
 
+import {
+	MAX_DURATION , OPERATORS ,
+	type Operator , type Tile , type Move ,
+	toTile , toBracket , combine , nearest , reform , solve , evaluate , explain
+} from "./logic.ts";
+
 import Countdown from "../.common/Countdown.tsx";
+
 import Timer from "../.common/Timer.tsx";
 import {
 	initialTimerState ,
@@ -10,17 +17,13 @@ import {
 
 import useLocalStorage from "../.common/storage.ts";
 
-import {
-	MAX_DURATION , OPERATORS ,
-	type Operator , type Tile , type Move ,
-	toTile , toBracket , combine , nearest , reform , solve , evaluate
-} from "./logic.ts";
+import useToast from "../.common/useToast.tsx";
 
 import GameWrapper from "../.common/GameWrapper.tsx";
 
-import ICONundo from "../../media/buttons/undo.png";
-import ICONclear from "../../media/buttons/clear.png";
-import ICONsubmit from "../../media/buttons/submit.png";
+import ICONundo from "../../media/controllers/undo.png";
+import ICONclear from "../../media/controllers/clear.png";
+import ICONsubmit from "../../media/controllers/submit.png";
 
 import style from "./Combos.module.css";
 
@@ -57,6 +60,8 @@ function GameCombos({ index , datum , until , delay }:{ index:number , datum:Dat
 		? saved
 		: {index,timer:initialTimerState,log:[],fin:false,win:false}
 	;
+	
+	const [toast,showToast] = useToast();
 	
 	const finishedRef = useRef(false);
 	
@@ -156,8 +161,14 @@ function GameCombos({ index , datum , until , delay }:{ index:number , datum:Dat
 			const result = combine(tiles , move , datum.starters.length + progress.log.length)
 			setHeld(null);
 			setOprt(null);
-			if (!result) return     // ignores illegal move
 			
+			// Illegal move:
+			if (!result.ok) {
+				const a = tiles.find((t) => t.id === held)?.value ?? 0;
+				const b = tiles.find((t) => t.id === id)?.value ?? 0;
+				showToast(explain(result.reason,a,b));
+				return
+			}
 			const moves = [...progress.log,move];
 			if (result.tiles.some((t) => (t.value === datum.target))) {
 				finish(moves,true);
@@ -178,6 +189,64 @@ function GameCombos({ index , datum , until , delay }:{ index:number , datum:Dat
 				<span className={style.numTarget}>
 					{datum.target}
 				</span>
+			</div>
+			
+			<div className="split">
+				<div className="remainders">
+					<span className="fleft">
+						Time remaining:
+						&nbsp;
+						<Timer
+							state={progress.timer}
+							duration={MAX_DURATION}
+							onTogglePause={() => setSaved({...progress,timer:togglePause(progress.timer)})}
+							onExpire={() => finish(progress.log,false)}
+						/>
+					</span>
+				</div>
+				
+				<hr/>
+				
+				<div className="controllers">
+					<div className="tooltipper">
+						<button
+							className="controller"
+							onClick={undo}
+							disabled={progress.fin || progress.log.length === 0}
+						>
+							<img src={ICONundo}/>
+						</button>
+						<span className="tooltip">Undo</span>
+					</div>
+					<div className="tooltipper">
+						<button
+							className="controller"
+							onClick={clear}
+							disabled={progress.fin || progress.log.length === 0}
+						>
+							<img src={ICONclear}/>
+						</button>
+						<span className="tooltip">Clear</span>
+					</div>
+					<div className="tooltipper">
+						<button
+							className="controller"
+							onClick={submit}
+							disabled={progress.fin}
+						>
+							<img src={ICONsubmit}/>
+						</button>
+						<span className="tooltip">Submit</span>
+					</div>
+				</div>
+			</div>
+			
+			<div className="panel">
+				{toast && (
+					<div key={toast.id} className="toast">
+						{toast.text}
+					</div>
+				)}
 				
 				<form className={style.form}>
 					<fieldset className={style.fieldsetLarge}>
@@ -262,59 +331,7 @@ function GameCombos({ index , datum , until , delay }:{ index:number , datum:Dat
 						))}
 					</fieldset>
 				</form>
-			</div>
-			
-			<div className="split">
-				<div className="remainders">
-					<span className="fleft">
-						Time remaining:
-						&nbsp;
-						<Timer
-							state={progress.timer}
-							duration={MAX_DURATION}
-							onTogglePause={() => setSaved({...progress,timer:togglePause(progress.timer)})}
-							onExpire={() => finish(progress.log,false)}
-						/>
-					</span>
-				</div>
 				
-				<hr/>
-				
-				<div className="controllers">
-					<div className="tooltipper">
-						<button
-							className="controller"
-							onClick={undo}
-							disabled={progress.fin || !progress.log}
-						>
-							<img src={ICONundo}/>
-						</button>
-						<span className="tooltip">Undo</span>
-					</div>
-					<div className="tooltipper">
-						<button
-							className="controller"
-							onClick={clear}
-							disabled={progress.fin || !progress.log}
-						>
-							<img src={ICONclear}/>
-						</button>
-						<span className="tooltip">Clear</span>
-					</div>
-					<div className="tooltipper">
-						<button
-							className="controller"
-							onClick={submit}
-							disabled={progress.fin}
-						>
-							<img src={ICONsubmit}/>
-						</button>
-						<span className="tooltip">Submit</span>
-					</div>
-				</div>
-			</div>
-			
-			<div className="panel">
 				<div className={style.output}>
 					<div className={progress.fin
 						? `${style.formula} ${style.dead}`

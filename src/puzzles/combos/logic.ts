@@ -8,7 +8,15 @@ export interface Move { a:number ; op:Operator ; b:number };
 export interface Step { text:string ; value:number };
 export interface Solution { value:number ; expr:string ; steps:string[] };
 
-/* Help with order of precedence */
+export type Illegal = "idempotent" | "negative" | "zero" | "fraction" | "missing";
+
+export type Applied = { ok:true ; value:number } | { ok:false ; reason:Illegal };
+export type Combined =
+	| { ok:true ; tiles:Tile[] ; step:Step }
+	| { ok:false ; reason:Illegal }
+
+
+/* Help with order of precedence for display */
 const PREC:Record<Operator,number> = {"+":1,"-":1,"×":2,"÷":2};
 const ATOM = 3;
 
@@ -31,40 +39,41 @@ export function toBracket( tile:Tile , side:"left"|"right" , op:Operator ):strin
 		: tile.expr
 }
 
-function apply( a:number , op:Operator , b:number ):number|null {
+function apply( a:number , op:Operator , b:number ):Applied {
 	switch (op) {
 		case "+":
-			return a + b
+			return { ok:true , value:a+b }
 		case "-":
-			const c = a - b;
-			return c > 0
-				? c
-				: null
+			if (a === b) return { ok:false , reason:"zero" }
+			if (a < b)   return { ok:false , reason:"negative" }
+			return { ok:true , value:a-b }
 		case "×":
-			return a * b
+			return { ok:true , value:a*b }
 		case "÷":
-			return (b !== 0) && (a%b === 0)
-				? a / b
-				: null
+			return a % b === 0
+				? { ok:true , value:a/b }
+				: { ok:false , reason:"fraction" }
 	}
 }
 
-export function combine( tiles:Tile[] , move:Move , nid:number ):{tiles:Tile[];step:Step}|null {
-	const a = tiles.find((t) => t.id === move.a);
-	const b = tiles.find((t) => t.id === move.b);
-	if (!a || !b || a.id === b.id) return null
+export function combine( tiles:Tile[] , move:Move , nid:number ):Combined {
+	const A = tiles.find((t) => t.id === move.a);
+	const B = tiles.find((t) => t.id === move.b);
+	if (!A || !B) return { ok:false , reason:"missing" }
+	if (A.id === B.id) return { ok:false , reason:"idempotent" }
 	
-	const value = apply(a.value,move.op,b.value);
-	if (value === null) return null
+	const applied = apply(A.value,move.op,B.value);
+	if (!applied.ok) return applied
 	
 	return {
-		tiles: [...tiles.filter((t) => (t !== a && t !== b)) , {
+		ok: true,
+		tiles: [...tiles.filter((t) => (t !== A && t !== B)) , {
 			id: nid,
-			value,
-			expr: `${toBracket(a,"left",move.op)} ${move.op} ${toBracket(b,"right",move.op)}`,
-			prec: PREC[move.op]
-		}]
-		,step: { text:`${a.value} ${move.op} ${b.value}` , value:value}
+			value: applied.value,
+			expr: `${toBracket(A,"left",move.op)} ${move.op} ${toBracket(B,"right",move.op)}`,
+			prec: PREC[move.op],
+		}],
+		step: { text:`${A.value} ${move.op} ${B.value}` , value:applied.value },
 	}
 }
 
@@ -84,7 +93,7 @@ export function reform( starters:number[] , moves:Move[] ) {
 	const steps:Step[] = [];
 	moves.forEach((m,k) => {
 		const result = combine(tiles,m,starters.length + k);
-		if (result) {
+		if (result.ok) {
 			tiles = result.tiles;
 			steps.push(result.step);
 		}
@@ -114,7 +123,7 @@ export function solve( target:number , starters:number[] ):Solution {
 				for (const op of OPERATORS) {
 					const result = combine(tiles,{a:hi.id,op,b:lo.id},nid);
 					
-					if (!result) continue
+					if (!result.ok) continue
 					
 					search(result.tiles,[...steps,`${result.step.text} = ${result.step.value}`]);
 					
@@ -145,4 +154,15 @@ export function evaluate( target:number , total:number ) {
 	}
 	
 	return { diff , cname , score }
+}
+
+
+export function explain( reason:Illegal , a:number , b:number ):string {
+	switch (reason) {
+		case "idempotent":  return "Pick two different numbers."
+		case "negative":    return `${a} - ${b} is negative.`
+		case "zero":        return `${a} - ${b} is zero.`
+		case "fraction":    return `${a} ÷ ${b} is not a whole number.`
+		case "missing":     return ""
+	}
 }

@@ -16,8 +16,8 @@ export default function PlayPage() {
 	if (!puzzle) {
 		return (
 			<div>
-				<h1>Hmm, I don't know that one. </h1>
-				<Link to="/">Let's go home</Link>.
+				<h1>Hmm, that puzzle doesn't seem to exist.</h1>
+				<Link to="/" className="back">← Let's go home</Link>.
 			</div>
 		)
 	}
@@ -25,7 +25,7 @@ export default function PlayPage() {
 	const { Component } = puzzle
 	return (
 		<section>
-			<h1>{puzzle.title}</h1>
+			<h1 className="gamename">{puzzle.title}</h1>
 			<Link to="/" className="back">
 				← All puzzles
 			</Link>

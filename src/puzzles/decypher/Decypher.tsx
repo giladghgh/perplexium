@@ -1,6 +1,12 @@
 import { useState , useMemo , useRef , useEffect } from "react";
 
+import {
+	MAX_DURATION , MAX_GUESSES ,
+	encode , isCorrect ,
+} from "./logic.ts";
+
 import Countdown from "../.common/Countdown.tsx";
+
 import Timer from "../.common/Timer.tsx";
 import {
 	initialTimerState ,
@@ -10,15 +16,10 @@ import {
 
 import useLocalStorage from "../.common/storage.ts";
 
-import {
-	MAX_DURATION , MAX_GUESSES ,
-	encode , isCorrect ,
-} from "./logic.ts";
-
 import GameWrapper from "../.common/GameWrapper.tsx";
 
-import ICONsubmit from "../../media/buttons/submit-space.png";
-import ICONsubmit_disabled from "../../media/buttons/submit-dimgrey.png";
+import ICONsubmit from "../../media/controllers/submit-space.png";
+import ICONsubmit_disabled from "../../media/controllers/submit-dimgrey.png";
 
 import style from "./Decypher.module.css";
 

@@ -1,6 +1,9 @@
 import { Link , Route , Routes } from "react-router-dom";
+
 import Home from "./Home";
 import PlayPage from "./PlayPage";
+
+import NavigationBar from "./components/NavigationBar.tsx"
 
 import logo from "../media/icon.png";
 
@@ -16,20 +19,12 @@ export default function App() {
 	    <div id="app">
 		    <header>
 			    <section className="placard">
-				    <Link to="/">
-					    <img
-						    className="logo"
-						    src={logo}
-					    />
-				    </Link>
-				    <Link to="/" className="name">
+				    <Link to="/" className="sitename">
 					    PERPLEXIUM
 				    </Link>
 			    </section>
 			    <section className="navigation">
-				   <div className="navbar">
-					   navbar
-				   </div>
+				   <NavigationBar />
 			    </section>
 		    </header>
 		    <main>
@@ -40,15 +35,15 @@ export default function App() {
 					    path="*"
 					    element={
 						    <div>
-							    <h1>Hmm, I don't know that one. </h1>
-							    <Link to="/" className="back">Let's go home.</Link>
+							    <h1 className="title">Hmm, I don't know that one.</h1>
+							    <Link to="/" className="back">← Let's go home</Link>.
 						    </div>
 					    }
 				    />
 			    </Routes>
 		    </main>
 	    </div>
-	    {/* footer remains just out of view on page load */}
+	    {/* footer outside #app to remain just out of view on page load */}
 	    <footer>
 		    <p>New puzzles every <s>day</s> so often.</p>
 		    <p>Website created by Gilad.</p>

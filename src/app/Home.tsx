@@ -8,7 +8,7 @@ import { puzzles } from "../puzzles/registry";
 export default function Home() {
 	return (
 		<>
-			<h1>
+			<h1 className="title">
 				Latest puzzles
 			</h1>
 			<p className="mute">

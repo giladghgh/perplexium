@@ -20,7 +20,7 @@
 	font-family: Consolas, monospace;
 	font-size: 1.35rem;
 	text-transform: uppercase;
-	margin-top: 2rem;
+	margin-bottom: 2rem;
 }
 
 fieldset {
@@ -77,6 +77,7 @@ fieldset {
 	margin: 0 auto;
 	width: 5rem;
 	height: 5rem;
+	cursor: pointer;
 	
 	&.null {
 		background: var(--bg);
@@ -93,7 +94,6 @@ fieldset {
 		border-color: var(--accent);
 		box-shadow: var(--shadow-hover);
 		transition-duration: 0.1s;
-		cursor: pointer;
 	}
 	
 	&:active {
@@ -101,7 +101,6 @@ fieldset {
 		border-color: var(--accent);
 		box-shadow: var(--shadow-click);
 		transition-duration: 0.1s;
-		cursor: pointer;
 	}
 	
 	&:disabled {
@@ -109,12 +108,12 @@ fieldset {
 		background: var(--bg);
 		pointer-events: none;
 	}
-}
-
-.selected {
-	background: rgb(from var(--accent-dark) r g b / 0.25);
-	border-color: var(--accent);
-	box-shadow: var(--shadow-click);
+	
+	&.selected {
+		background: rgb(from var(--accent-dark) r g b / 0.25);
+		border-color: var(--accent);
+		box-shadow: var(--shadow-click);
+	}
 }
 
 .output {
@@ -124,7 +123,8 @@ fieldset {
 	font-family: Consolas, monospace;
 	font-weight: 500;
 	letter-spacing: 0.15rem;
-	line-height: 5rem;
+	grid-template-rows: minmax(5rem, auto);
+	line-height: normal;
 }
 
 .formula {
@@ -135,7 +135,8 @@ fieldset {
 	background: var(--card);
 	border: var(--border);
 	border-radius: 15px;
-	padding: 0 1rem;
+	padding: 0.5rem 1rem;
+	line-height: 1.5;
 	
 	&.dead {
 		background: var(--disabled);
